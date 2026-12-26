@@ -34,6 +34,7 @@ main{display:grid;grid-template-columns:1fr 1fr;column-gap:8px;align-content:sta
 main>*{grid-column:1/-1;min-width:0}
 main>.demi{grid-column:auto;overflow-wrap:anywhere}
 button.mot{font-size:19px;padding:12px 8px}
+.tour{font-size:21px;font-weight:700;margin:4px 0 8px}
 </style>
 </head>
 <body>
@@ -93,7 +94,7 @@ Héliotropisme|Orientation d'une plante en fonction du soleil.|Solivirance,Photo
 .split('\n').map(l=>{const[m,d,f]=l.split('|');return{m,d,f:f.split(',')}});
 
 const CLE='motjuste-v1',app=document.getElementById('app');
-let S=null;
+let S=null,dernier=0;
 try{S=JSON.parse(localStorage.getItem(CLE))}catch(e){}
 const save=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){}};
 const mel=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -149,21 +150,19 @@ function jeu(){
   }
   vue();const q=S.q,d=DATA[q.d];
   el('p','Manche '+S.manche);el('p',d.d,'def');
-  q.mots.forEach((m,i)=>{const b=el('button','ABCD'[i]+'. '+m,'demi mot'+(q.vu&&m===d.m?' bon':''));b.disabled=true;b.style.color='var(--encre)'});
-  q.v??={};q.k??=0;
-  const reste=()=>S.j.map((_,i)=>i).filter(i=>q.v[i]===undefined);
+  q.v??={};
+  const n=S.j.length,ordre=S.j.map((_,i)=>(i+S.manche-1)%n),actif=q.vu?undefined:ordre.find(i=>q.v[i]===undefined);
+  if(actif!==undefined)el('p','Au tour de '+S.j[actif].n+' : quel mot ? ('+(Object.keys(q.v).length+1)+' sur '+n+')','tour');
+  q.mots.forEach((m,c)=>{
+    const b=el('button','ABCD'[c]+'. '+m,'demi mot'+(q.vu&&m===d.m?' bon':''),()=>{
+      if(Date.now()-dernier<500)return; // évite qu'un double appui vote pour le joueur suivant
+      dernier=Date.now();q.v[actif]=c;save();jeu();
+    });
+    b.disabled=actif===undefined;b.style.color='var(--encre)';
+  });
   const votants=c=>S.j.filter((_,i)=>q.v[i]===c).map(j=>j.n).join(', ')||'personne';
   if(!q.vu){
-    if(q.k<3&&reste().length){
-      el('p','Qui vote pour la réponse '+'ABCD'[q.k]+' : '+q.mots[q.k]+' ? Chaque vote est définitif.');
-      S.j.forEach((j,i)=>{
-        const fait=q.v[i]!==undefined;
-        const bt=el('button',j.n+(fait?' ('+'ABCD'[q.v[i]]+')':''),'',()=>{q.v[i]=q.k;save();const y=scrollY;jeu();scrollTo(0,y)});
-        bt.disabled=fait;bt.className='demi';
-      });
-      el('button','Passer à la réponse '+'ABCD'[q.k+1],'main',()=>{q.k++;save();jeu();scrollTo(0,0)});
-    }else{
-      reste().forEach(i=>q.v[i]=3);save();
+    if(actif===undefined){
       q.mots.forEach((m,c)=>el('p','ABCD'[c]+' : '+votants(c)));
       el('button','Révéler la réponse','main',()=>{
         q.vu=true;
