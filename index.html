@@ -135,13 +135,16 @@ function scores(){
     add('span',j.s,'pts');
     const jauge=add('div','','jauge');jauge.setAttribute('aria-label',j.s+' points sur 5');
     for(let n=0;n<5;n++)add('i','',n<j.s?'plein':'',jauge);
-    if(q){const ok=q.mots[q.v[i]]===d.m;add('span','Vote '+'ABCD'[q.v[i]]+(ok?' : +1':' : raté'),'vote'+(ok?' gagne':''))}
+    if(S.fin)add('span','Victoires en solo : '+(j.solo||0)+', cumul des votes : '+(j.foule||0),'vote');
+    if(q){const ok=q.mots[q.v[i]]===d.m;add('span','Vote '+'ABCD'[q.v[i]]+(ok?' : +'+(q.gain?.[i]??1):' : raté'),'vote'+(ok?' gagne':''))}
   });
 }
 function jeu(){
-  const gagnants=S.j.filter(j=>j.s>=5);
+  const ecart=(a,b)=>(b.solo||0)-(a.solo||0)||(a.foule||0)-(b.foule||0);
+  const finalistes=S.j.filter(j=>j.s>=5).sort(ecart);
+  const gagnants=finalistes.filter(j=>!ecart(j,finalistes[0]));
   if(gagnants.length&&(S.fin||!S.q.vu)){
-    vue();el('p',(gagnants.length>1?'Ex æquo : ':'Victoire : ')+gagnants.map(j=>j.n).join(', '),'def');
+    vue();el('p',(gagnants.length>1?'Égalité : ':'Victoire : ')+gagnants.map(j=>j.n).join(', '),'def');
     scores();el('button','Nouvelle partie','main',nombre);return;
   }
   vue();const q=S.q,d=DATA[q.d];
@@ -164,7 +167,14 @@ function jeu(){
       q.mots.forEach((m,c)=>el('p','ABCD'[c]+' : '+votants(c)));
       el('button','Révéler la réponse','main',()=>{
         q.vu=true;
-        S.j.forEach((j,i)=>{if(q.mots[q.v[i]]===d.m)j.s++});
+        const bons=S.j.filter((_,i)=>q.mots[q.v[i]]===d.m).length;
+        q.gain={};
+        S.j.forEach((j,i)=>{
+          j.foule=(j.foule||0)+S.j.filter((_,x)=>q.v[x]===q.v[i]).length;
+          if(q.mots[q.v[i]]!==d.m)return;
+          if(bons===1)j.solo=(j.solo||0)+1;
+          q.gain[i]=Math.min(bons===1?2:1,5-j.s);j.s+=q.gain[i];
+        });
         save();jeu();scrollTo(0,0);
       });
     }
