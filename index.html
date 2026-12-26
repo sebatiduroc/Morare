@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Le Mot Juste</title>
+<meta name="theme-color" content="#173f3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--fond:#e9efe9;--carte:#fff;--encre:#14211f;--vert:#173f3a;--jaune:#f2c14e;--ok:#bfe3c6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--encre);font:18px/1.45 system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:520px;margin:auto;padding:16px}
+h1,.def,.mot{font-family:Georgia,serif}
+h1{color:var(--vert);margin:8px 0 16px}
+button,input{font:inherit;width:100%;border-radius:8px;padding:13px;margin:5px 0;border:2px solid var(--vert)}
+button{background:var(--carte);color:var(--encre);cursor:pointer}
+button.main{background:var(--vert);color:#fff}
+button[aria-pressed=true]{background:var(--jaune)}
+button:disabled:not(.mot){background:#ccd2ce;border-color:#99a39d;color:#56605b}
+button.mot{text-align:left;font-size:22px}
+button.bon{background:var(--ok);font-weight:700}
+.def{background:var(--carte);border-left:6px solid var(--jaune);padding:16px;font-size:23px;margin:0 0 14px}
+.ligne{display:flex;justify-content:space-between;gap:8px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+// Format : mot|définition|6 faux mots
+const DATA=`Pétrichor|Odeur de la terre mouillée par la pluie après une période sèche.|Olfaterre,Pluviosmie,Géoflave,Ombrosmie,Terralgie,Hygrolène
+Ferret|Petit embout rigide au bout d'un lacet.|Lacillon,Aiguillat,Boutelacet,Enfilet,Cordillon,Virolin
+Philtrum|Petite gouttière entre le nez et la lèvre supérieure.|Sulcule,Labrion,Narilis,Sous-nasel,Nasolet,Rhinolabe
+Glabelle|Zone du front située entre les deux sourcils.|Frontille,Sourcière,Intercil,Ophrine,Métopule,Cillaire
+Lunule|Croissant blanchâtre à la base de l'ongle.|Ongline,Albicule,Séléné,Unguline,Cuticelle,Matrille
+Tragus|Petite saillie de cartilage devant le conduit de l'oreille.|Auriquet,Otillon,Pavule,Concheron,Lobellin,Audicule
+Muselet|Armature de fil de fer qui retient le bouchon de champagne.|Bridon-liège,Cagerolle,Capselin,Ficelon,Retenoir,Bouchonnière
+Esperluette|Nom du signe &.|Conjonelle,Liaisette,Etcétine,Virgulette,Perluine,Accolette
+Obèle|Signe en forme de croix ou de poignard placé dans un texte.|Croisillet,Daguelle,Stiquet,Marquise-croix,Lancéole,Cruciet
+Nycthémère|Durée de vingt-quatre heures, comprenant un jour et une nuit.|Diurnule,Circadie,Héméron,Noctidie,Solijour,Vigilaire
+Callipyge|Qui a de belles fesses.|Eumèle,Callimastre,Pygophile,Gracipode,Vénustal,Kalliforme
+Psittacisme|Fait de répéter des mots sans les comprendre.|Verbomimie,Échoïsme,Logorisme,Mimorhée,Ritournellisme,Perroquisme
+Apophénie|Tendance à voir des liens entre des choses sans rapport.|Synoptie,Connexite,Analogose,Nexomanie,Corrélisme,Syndélie
+Paréidolie|Fait de reconnaître un visage ou une forme dans un nuage ou un objet.|Visagnosie,Morphomirage,Iconillusion,Simulopsie,Fantasmorphie,Phasmopie
+Phosphène|Sensation lumineuse perçue sans lumière, par exemple en pressant les yeux.|Luminule,Photoptose,Rétinelle,Scintillose,Ophtalueur,Clarisme
+Horripilation|Hérissement des poils sous l'effet du froid ou de la peur.|Pilotension,Trichodressie,Frissonnance,Hirsutation,Ansérisme,Capillose
+Vibrisses|Longs poils tactiles, comme les moustaches du chat.|Palpilles,Tactibules,Sensoires,Frémilles,Antennules de poil,Moustacules
+Canitie|Blanchiment des cheveux.|Albipilie,Chenuité,Argentose,Leucotrichage,Grisonie,Neigescence
+Éphélide|Nom savant de la tache de rousseur.|Rousselure,Mélanule,Solicule,Lentigule,Pigmentine,Ocrelle
+Anosmie|Perte de l'odorat.|Anolfie,Arhinose,Asnifie,Anodorie,Olfaplégie,Anariose
+Agueusie|Perte du goût.|Asapidie,Anapidose,Aglossémie,Dégustasie,Anorapsie,Insavourie
+Aphérèse|Suppression d'un son ou d'une syllabe au début d'un mot.|Protocope,Décapitule,Antélision,Initiose,Préamputie,Tronquèse
+Apocope|Suppression d'un son ou d'une syllabe à la fin d'un mot.|Télésyncope,Finélision,Caudalèse,Ultimose,Apotomie verbale,Écourtase
+Paronomase|Figure qui rapproche des mots aux sonorités voisines.|Homéophrase,Sonanacie,Parophonase,Allitonymie,Assonymie,Échonomase
+Pangramme|Phrase qui contient toutes les lettres de l'alphabet.|Holographème,Omnilettre,Abécédrame,Totigramme,Alphaphrase,Plénigramme
+Lipogramme|Texte écrit en évitant volontairement une lettre.|Apogramme,Sine-littera,Privatexte,Élidogramme,Ablagramme,Manquelettre
+Hapax|Mot dont on ne connaît qu'un seul emploi.|Monolexe,Unicisme,Solégème,Solitexe,Singulaton,Énophore
+Gnomon|Tige dont l'ombre indique l'heure sur un cadran solaire.|Ombrestyle,Héliotige,Solaiguille,Horombre,Stylombre,Gnomette
+Clepsydre|Horloge à eau.|Hydrochrone,Aquahoraire,Gouttemètre,Hydrosablier,Aquapendule,Stillaire
+Pyrrhocore|Nom savant de l'insecte rouge et noir appelé « gendarme ».|Rubicoptère,Écarlate des murs,Pentarouge,Érythrophore,Carminule,Militaire-punaise
+Stridulation|Chant aigu produit par certains insectes en frottant des parties du corps.|Cricrissure,Élytrophonie,Frottulation,Grésillance,Cymbalie,Vibrélytre
+Anémochorie|Dispersion des graines par le vent.|Ventisemence,Éolochorie,Aérogrenaison,Spermovolie,Anémophytose,Zéphyrie
+Marcescence|Fait, pour un arbre, de garder ses feuilles mortes en hiver.|Persistivité,Fanaison fixe,Morifoliation,Xérophyllie,Rétentescence,Sécofeuillage
+Ubac|Versant d'une montagne le moins exposé au soleil.|Ombrain,Nordal,Aversol,Penombrier,Frigon,Envernet
+Adret|Versant d'une montagne le plus exposé au soleil.|Solan du val,Ensoleil,Midirain,Héliant,Clairpan,Soulèze
+Aven|Gouffre naturel creusé dans un plateau calcaire.|Karsière,Abîmet,Caussière,Trouvent,Gouffrin,Lapiaz creux
+Fulgurite|Tube de roche vitrifiée formé par la foudre dans le sol.|Céraunolithe noire,Foudrite,Éclaïte,Vitrorage,Tonnerrine,Brontolite
+Nacarat|Couleur rouge clair aux reflets nacrés.|Rubinacre,Carmirose,Perlincarnat,Vermillac,Rosalbin,Coralline nacre
+Zinzolin|Couleur d'un violet rougeâtre.|Prunelot,Violin-cerise,Mauvergne,Lilarouge,Pourpril,Zébrelin
+Smaragdin|D'un vert émeraude.|Béryllin vif,Smaraudin,Malachin,Émeraudique,Glauquin,Péridotin
+Abstème|Personne qui ne boit pas de vin.|Avinole,Sobrante,Nonvineux,Aquaphage,Œnophobe,Tempérin
+Sycophante|Délateur, dénonciateur professionnel.|Cafardiste,Délatin,Rapportaire,Mouchophage,Indiquant,Sycomancien
+Thuriféraire|Personne qui porte l'encensoir, ou flatteur zélé.|Encenseron,Fumigataire,Laudifère,Céroféron,Flagorniste,Fumanteur
+Aptonyme|Nom de famille qui convient bien au métier de la personne.|Métionyme,Idonyme,Professonyme,Congrunom,Ergonome propre,Nominatif heureux
+Amphigouri|Discours ou texte confus, incompréhensible.|Brouillamine,Verbigras,Nébulade,Obscurin,Logofatras,Embrouillis grec
+Billevesée|Propos vide, sornette.|Fariboline,Creusette,Vanteline,Pimbesane,Balivette,Sornasse
+Lemniscate|Courbe en forme de 8, comme le symbole de l'infini.|Huitaline,Infinale,Bouclaire,Ananke plane,Lacetine,Bicyclide
+Chrématistique|Art d'acquérir des richesses.|Plutotechnie,Pécunologie,Aurimancie,Lucratique,Trésoristique,Capitalistie
+Sternutation|Nom savant de l'éternuement.|Expiroclasie,Atchoumie,Nasospasme,Ébrouation,Rhinorupture,Mouchurition
+Héliotropisme|Orientation d'une plante en fonction du soleil.|Solivirance,Photorotie,Héliogyrie,Tournesolage,Lumitaxie,Phébotropie`
+.split('\n').map(l=>{const[m,d,f]=l.split('|');return{m,d,f:f.split(',')}});
+
+const CLE='motjuste-v1',app=document.getElementById('app');
+let S=null;
+try{S=JSON.parse(localStorage.getItem(CLE))}catch(e){}
+const save=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){}};
+const mel=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function el(tag,txt,cls,clic){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;if(clic)e.onclick=clic;app.appendChild(e);return e}
+function vue(){app.textContent='';el('h1','Le Mot Juste')}
+
+function accueil(){
+  vue();
+  if(S)el('button','Reprendre la partie','main',jeu);
+  el('button','Nouvelle partie',S?'':'main',nombre);
+}
+function nombre(){
+  vue();el('p','Combien de joueurs ? La partie enregistrée sera effacée au lancement.');
+  for(let n=2;n<=10;n++)el('button',n+' joueurs','',()=>noms(n));
+  el('button','Retour','',accueil);
+}
+function noms(n){
+  vue();el('p','Prénoms (facultatif)');
+  const champs=[];
+  for(let i=1;i<=n;i++){const c=el('input');c.value='Joueur '+i;c.maxLength=20;c.setAttribute('aria-label','Joueur '+i);c.onfocus=()=>c.select();champs.push(c)}
+  el('button','Commencer','main',()=>{
+    S={j:champs.map((c,i)=>({n:c.value.trim()||'Joueur '+(i+1),s:0})),pile:mel(DATA.map((_,i)=>i)),manche:0};
+    tirer();jeu();
+  });
+  el('button','Retour','',nombre);
+}
+function tirer(){
+  if(!S.pile.length)S.pile=mel(DATA.map((_,i)=>i));
+  const d=S.pile.pop(),q=DATA[d];
+  S.q={d,mots:mel([q.m,...mel(q.f).slice(0,3)]),vu:false,v:{},k:0};
+  S.manche++;save();
+}
+function scores(){S.j.forEach(j=>{const l=el('div',null,'ligne');l.append(j.n,j.s+' / 5')})}
+function jeu(){
+  const gagnants=S.j.filter(j=>j.s>=5);
+  if(gagnants.length&&(S.fin||!S.q.vu)){
+    vue();el('p',(gagnants.length>1?'Ex æquo : ':'Victoire : ')+gagnants.map(j=>j.n).join(', '),'def');
+    scores();el('button','Nouvelle partie','main',nombre);return;
+  }
+  vue();const q=S.q,d=DATA[q.d];
+  el('p','Manche '+S.manche);el('p',d.d,'def');
+  q.mots.forEach((m,i)=>{const b=el('button','ABCD'[i]+'. '+m,'mot'+(q.vu&&m===d.m?' bon':''));b.disabled=true;b.style.color='var(--encre)'});
+  q.v??={};q.k??=0;
+  const reste=()=>S.j.map((_,i)=>i).filter(i=>q.v[i]===undefined);
+  const votants=c=>S.j.filter((_,i)=>q.v[i]===c).map(j=>j.n).join(', ')||'personne';
+  if(!q.vu){
+    if(q.k<3&&reste().length){
+      el('p','Qui vote pour la réponse '+'ABCD'[q.k]+' : '+q.mots[q.k]+' ? Chaque vote est définitif.');
+      S.j.forEach((j,i)=>{
+        const fait=q.v[i]!==undefined;
+        const bt=el('button',j.n+(fait?' ('+'ABCD'[q.v[i]]+')':''),'',()=>{q.v[i]=q.k;save();const y=scrollY;jeu();scrollTo(0,y)});
+        bt.disabled=fait;
+      });
+      el('button','Passer à la réponse '+'ABCD'[q.k+1],'main',()=>{q.k++;save();jeu();scrollTo(0,0)});
+    }else{
+      reste().forEach(i=>q.v[i]=3);save();
+      q.mots.forEach((m,c)=>el('p','ABCD'[c]+' : '+votants(c)));
+      el('button','Révéler la réponse','main',()=>{
+        q.vu=true;
+        S.j.forEach((j,i)=>{if(q.mots[q.v[i]]===d.m)j.s++});
+        save();jeu();scrollTo(0,0);
+      });
+    }
+  }else{
+    el('p','La réponse était « '+d.m+' ». Point pour : '+votants(q.mots.indexOf(d.m))+'.');
+    scores();
+    const fini=S.j.some(j=>j.s>=5);
+    el('button',fini?'Voir le résultat':'Manche suivante','main',()=>{if(fini){S.fin=true;save()}else tirer();jeu();scrollTo(0,0)});
+  }
+  el('button','Menu','',accueil);
+}
+accueil();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
