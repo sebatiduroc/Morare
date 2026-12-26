@@ -22,7 +22,14 @@ button:disabled:not(.mot){background:#ccd2ce;border-color:#99a39d;color:#56605b}
 button.mot{text-align:left;font-size:22px}
 button.bon{background:var(--ok);font-weight:700}
 .def{background:var(--carte);border-left:6px solid var(--jaune);padding:16px;font-size:23px;margin:0 0 14px}
-.ligne{display:flex;justify-content:space-between;gap:8px}
+.score{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;background:var(--carte);border-radius:10px;padding:12px 14px;margin:4px 0}
+.nom{font-size:20px;overflow-wrap:anywhere}
+.pts{font:700 34px/1 Georgia,serif;color:var(--vert);grid-row:span 2}
+.jauge{display:flex;gap:5px}
+.jauge i{flex:1;height:12px;border-radius:6px;background:#d5ddd7}
+.jauge i.plein{background:var(--vert)}
+.vote{justify-self:start;font-size:15px;padding:2px 10px;border-radius:20px;background:#eceeed}
+.vote.gagne{background:var(--jaune);font-weight:700}
 main{display:grid;grid-template-columns:1fr 1fr;column-gap:8px;align-content:start}
 main>*{grid-column:1/-1;min-width:0}
 main>.demi{grid-column:auto;overflow-wrap:anywhere}
@@ -119,7 +126,18 @@ function tirer(){
   S.q={d,mots:mel([q.m,...mel(q.f).slice(0,3)]),vu:false,v:{},k:0};
   S.manche++;save();
 }
-function scores(){S.j.forEach(j=>{const l=el('div',null,'ligne');l.append(j.n,j.s+' / 5')})}
+function scores(){
+  const q=!S.fin&&S.q.vu?S.q:null,d=q&&DATA[q.d];
+  S.j.map((j,i)=>({j,i})).sort((a,b)=>b.j.s-a.j.s).forEach(({j,i})=>{
+    const c=el('div',null,'score');
+    const add=(tag,txt,cls,p=c)=>{const e=document.createElement(tag);e.textContent=txt;e.className=cls;p.appendChild(e);return e};
+    add('strong',j.n,'nom');
+    add('span',j.s,'pts');
+    const jauge=add('div','','jauge');jauge.setAttribute('aria-label',j.s+' points sur 5');
+    for(let n=0;n<5;n++)add('i','',n<j.s?'plein':'',jauge);
+    if(q){const ok=q.mots[q.v[i]]===d.m;add('span','Vote '+'ABCD'[q.v[i]]+(ok?' : +1':' : raté'),'vote'+(ok?' gagne':''))}
+  });
+}
 function jeu(){
   const gagnants=S.j.filter(j=>j.s>=5);
   if(gagnants.length&&(S.fin||!S.q.vu)){
@@ -152,7 +170,7 @@ function jeu(){
     }
   }else{
     el('p','La réponse était « '+d.m+' ». Point pour : '+votants(q.mots.indexOf(d.m))+'.');
-    S.j.forEach((j,i)=>{const l=el('div',null,'ligne');l.append(j.n+' : a voté '+'ABCD'[q.v[i]]+(q.mots[q.v[i]]===d.m?', +1':', +0'),j.s+' / 5')});
+    scores();
     const fini=S.j.some(j=>j.s>=5);
     el('button',fini?'Voir le résultat':'Manche suivante','main',()=>{if(fini){S.fin=true;save()}else tirer();jeu();scrollTo(0,0)});
   }
