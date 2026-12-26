@@ -23,6 +23,10 @@ button.mot{text-align:left;font-size:22px}
 button.bon{background:var(--ok);font-weight:700}
 .def{background:var(--carte);border-left:6px solid var(--jaune);padding:16px;font-size:23px;margin:0 0 14px}
 .ligne{display:flex;justify-content:space-between;gap:8px}
+main{display:grid;grid-template-columns:1fr 1fr;column-gap:8px;align-content:start}
+main>*{grid-column:1/-1;min-width:0}
+main>.demi{grid-column:auto;overflow-wrap:anywhere}
+button.mot{font-size:19px;padding:12px 8px}
 </style>
 </head>
 <body>
@@ -102,7 +106,7 @@ function nombre(){
 function noms(n){
   vue();el('p','Prénoms (facultatif)');
   const champs=[];
-  for(let i=1;i<=n;i++){const c=el('input');c.value='Joueur '+i;c.maxLength=20;c.setAttribute('aria-label','Joueur '+i);c.onfocus=()=>c.select();champs.push(c)}
+  for(let i=1;i<=n;i++){const c=el('input');c.className='demi';c.value='Joueur '+i;c.maxLength=20;c.setAttribute('aria-label','Joueur '+i);c.onfocus=()=>c.select();champs.push(c)}
   el('button','Commencer','main',()=>{
     S={j:champs.map((c,i)=>({n:c.value.trim()||'Joueur '+(i+1),s:0})),pile:mel(DATA.map((_,i)=>i)),manche:0};
     tirer();jeu();
@@ -124,7 +128,7 @@ function jeu(){
   }
   vue();const q=S.q,d=DATA[q.d];
   el('p','Manche '+S.manche);el('p',d.d,'def');
-  q.mots.forEach((m,i)=>{const b=el('button','ABCD'[i]+'. '+m,'mot'+(q.vu&&m===d.m?' bon':''));b.disabled=true;b.style.color='var(--encre)'});
+  q.mots.forEach((m,i)=>{const b=el('button','ABCD'[i]+'. '+m,'demi mot'+(q.vu&&m===d.m?' bon':''));b.disabled=true;b.style.color='var(--encre)'});
   q.v??={};q.k??=0;
   const reste=()=>S.j.map((_,i)=>i).filter(i=>q.v[i]===undefined);
   const votants=c=>S.j.filter((_,i)=>q.v[i]===c).map(j=>j.n).join(', ')||'personne';
@@ -134,7 +138,7 @@ function jeu(){
       S.j.forEach((j,i)=>{
         const fait=q.v[i]!==undefined;
         const bt=el('button',j.n+(fait?' ('+'ABCD'[q.v[i]]+')':''),'',()=>{q.v[i]=q.k;save();const y=scrollY;jeu();scrollTo(0,y)});
-        bt.disabled=fait;
+        bt.disabled=fait;bt.className='demi';
       });
       el('button','Passer à la réponse '+'ABCD'[q.k+1],'main',()=>{q.k++;save();jeu();scrollTo(0,0)});
     }else{
@@ -148,7 +152,7 @@ function jeu(){
     }
   }else{
     el('p','La réponse était « '+d.m+' ». Point pour : '+votants(q.mots.indexOf(d.m))+'.');
-    scores();
+    S.j.forEach((j,i)=>{const l=el('div',null,'ligne');l.append(j.n+' : a voté '+'ABCD'[q.v[i]]+(q.mots[q.v[i]]===d.m?', +1':', +0'),j.s+' / 5')});
     const fini=S.j.some(j=>j.s>=5);
     el('button',fini?'Voir le résultat':'Manche suivante','main',()=>{if(fini){S.fin=true;save()}else tirer();jeu();scrollTo(0,0)});
   }
