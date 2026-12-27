@@ -34,7 +34,10 @@ main{display:grid;grid-template-columns:1fr 1fr;column-gap:8px;align-content:sta
 main>*{grid-column:1/-1;min-width:0}
 main>.demi{grid-column:auto;overflow-wrap:anywhere}
 button.mot{font-size:19px;padding:12px 8px}
-.tour{font-size:21px;font-weight:700;margin:4px 0 8px}
+.tour{font-size:21px;font-weight:700;text-align:center;margin:4px 0 8px}
+.tour span{display:block}
+.tour .qui{color:#c62828;font-size:34px;line-height:1.2;overflow-wrap:anywhere}
+.tour .rang{font-size:17px;font-weight:400}
 main.jeu{padding:8px 10px}
 .jeu p{margin:4px 0}
 .jeu .def{font-size:19px;padding:10px 12px;margin:0 0 6px}
@@ -351,7 +354,10 @@ function jeu(){
   el('p','Manche '+S.manche);el('p',d.d,'def');
   q.v??={};
   const n=S.j.length,ordre=S.j.map((_,i)=>(i+S.manche-1)%n),actif=q.vu?undefined:ordre.find(i=>q.v[i]===undefined);
-  if(actif!==undefined)el('p','Au tour de '+S.j[actif].n+' : quel mot ? ('+(Object.keys(q.v).length+1)+' sur '+n+')','tour');
+  if(actif!==undefined){
+    const bloc=el('p',null,'tour'),rang=Object.keys(q.v).length+1;
+    [['','Au tour de'],['qui',S.j[actif].n],['rang',rang+(rang===1?'er':'ème')+' sur '+n]].forEach(([cls,t])=>{const x=document.createElement('span');x.className=cls;x.textContent=t;bloc.appendChild(x)});
+  }
   q.mots.forEach((m,c)=>{
     const b=el('button','ABCD'[c]+'. '+m,'demi mot'+(q.vu&&m===d.m?' bon':''),()=>{
       if(Date.now()-dernier<500)return; // évite qu'un double appui vote pour le joueur suivant
