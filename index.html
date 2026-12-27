@@ -225,6 +225,13 @@ Zoïle|Critique envieux et malveillant.|Fielleron,Dénigrateur d'art,Pasquineur,
 const MAX=15,CLE='motjuste-v1',app=document.getElementById('app');
 let S=null,dernier=0;
 try{S=JSON.parse(localStorage.getItem(CLE))}catch(e){}
+// Mots déjà joués, conservés d'une partie à l'autre
+const CLE_VUS='motjuste-vus';
+let vus=[];
+try{vus=JSON.parse(localStorage.getItem(CLE_VUS))||(S?DATA.filter((_,i)=>!S.pile.includes(i)).map(x=>x.m):[])}catch(e){}
+const saveVus=()=>{try{localStorage.setItem(CLE_VUS,JSON.stringify(vus))}catch(e){}};
+saveVus();
+const pioche=()=>mel(DATA.map((_,i)=>i).filter(i=>!vus.includes(DATA[i].m)));
 const save=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){}};
 const mel=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function el(tag,txt,cls,clic){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;if(clic)e.onclick=clic;app.appendChild(e);return e}
@@ -248,8 +255,9 @@ function accueil(){
     const t=Date.now();appuis=[...appuis.filter(x=>t-x<2000),t];
     if(appuis.length<5)return;
     appuis=[];S=null;
-    try{localStorage.removeItem(CLE)}catch(e){}
-    accueil();el('p','Partie enregistrée effacée.');
+    vus=[];
+    try{localStorage.removeItem(CLE);localStorage.removeItem(CLE_VUS)}catch(e){}
+    accueil();el('p','Partie et mots déjà joués effacés.');
   };
   if(S){
     const b=el('button','Reprendre la partie','main',()=>{pleinEcran();jeu()}),liste=document.createElement('span');
@@ -287,14 +295,15 @@ function noms(n){
   for(let i=1;i<=n;i++){const c=el('input');c.className='demi';c.value='Joueur '+i;c.maxLength=20;c.setAttribute('aria-label','Joueur '+i);c.onfocus=()=>c.select();champs.push(c)}
   el('button','Commencer','main',()=>{
     pleinEcran();
-    S={j:champs.map((c,i)=>({n:c.value.trim()||'Joueur '+(i+1),s:0})),pile:mel(DATA.map((_,i)=>i)),manche:0};
+    S={j:champs.map((c,i)=>({n:c.value.trim()||'Joueur '+(i+1),s:0})),pile:pioche(),manche:0};
     tirer();jeu();
   });
   el('button','Retour','',nombre);
 }
 function tirer(){
-  if(!S.pile.length)S.pile=mel(DATA.map((_,i)=>i));
+  if(!S.pile.length){vus=[];S.pile=pioche()}
   const d=S.pile.pop(),q=DATA[d];
+  vus.push(q.m);saveVus();
   S.q={d,mots:mel([q.m,...mel(q.f).slice(0,3)]),vu:false,v:{},k:0};
   S.manche++;save();
 }
