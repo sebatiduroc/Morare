@@ -47,8 +47,8 @@ main.jeu{padding:8px 10px}
 .jeu .jauge i{height:8px}
 .jeu .vote{grid-column:1/-1;font-size:13px;padding:1px 8px}
 #voile{position:fixed;inset:0;background:var(--vert);display:flex;align-items:center;justify-content:center;z-index:5}
-#voile svg{width:80vmin;height:80vmin;animation:tourne 1.6s linear}
-#voile path{fill:none;stroke:var(--jaune);stroke-width:3;stroke-linecap:round;stroke-dasharray:1;animation:trace 1.4s ease-out both}
+#voile svg{width:80vmin;height:80vmin;animation:tourne 2.29s linear}
+#voile path{fill:none;stroke:var(--jaune);stroke-width:3;stroke-linecap:round;stroke-dasharray:1;animation:trace 2s ease-out both}
 @keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes tourne{to{transform:rotate(2160deg)}}
 .confetti{position:fixed;top:-20px;width:9px;height:14px;z-index:6;pointer-events:none}
@@ -301,7 +301,7 @@ function transition(tous){
   let p='M50 50';for(let t=0;t<=30;t+=.2)p+=' L'+(50+1.5*t*Math.cos(t)).toFixed(1)+' '+(50+1.5*t*Math.sin(t)).toFixed(1);
   o.innerHTML='<svg viewBox="0 0 100 100"><path pathLength="1" d="'+p+'"/></svg>';
   document.body.appendChild(o);
-  setTimeout(()=>{o.remove();if(tous)confettis()},1600);
+  setTimeout(()=>{o.remove();if(tous)confettis()},2290);
 }
 function confettis(){
   const couleurs=['#f2c14e','#173f3a','#e4572e','#4c9f70','#3d7ea6'];
