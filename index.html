@@ -50,8 +50,9 @@ main.jeu{padding:8px 10px}
 #voile svg{width:80vmin;height:80vmin;animation:tourne 1.6s linear}
 #voile path{fill:none;stroke:var(--jaune);stroke-width:3;stroke-linecap:round;stroke-dasharray:1;animation:trace 1.4s ease-out both}
 @keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-@keyframes tourne{to{transform:rotate(720deg)}}
+@keyframes tourne{to{transform:rotate(2160deg)}}
 .confetti{position:fixed;top:-20px;width:9px;height:14px;z-index:6;pointer-events:none}
+h1{touch-action:manipulation;user-select:none;-webkit-user-select:none}
 </style>
 </head>
 <body>
@@ -228,8 +229,17 @@ function ajuste(){
 addEventListener('resize',ajuste);
 const pleinEcran=()=>{try{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.()?.catch(()=>{})}catch(e){}};
 
+let appuis=[];
 function accueil(){
   vue();
+  // 5 appuis sur le titre en 2 secondes : efface la partie enregistrée
+  app.querySelector('h1').onclick=()=>{
+    const t=Date.now();appuis=[...appuis.filter(x=>t-x<2000),t];
+    if(appuis.length<5)return;
+    appuis=[];S=null;
+    try{localStorage.removeItem(CLE)}catch(e){}
+    accueil();el('p','Partie enregistrée effacée.');
+  };
   if(S)el('button','Reprendre la partie','main',()=>{pleinEcran();jeu()});
   el('button','Nouvelle partie',S?'':'main',nombre);
 }
