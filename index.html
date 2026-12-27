@@ -46,6 +46,12 @@ main.jeu{padding:8px 10px}
 .jeu .jauge{gap:1px}
 .jeu .jauge i{height:8px}
 .jeu .vote{grid-column:1/-1;font-size:13px;padding:1px 8px}
+#voile{position:fixed;inset:0;background:var(--vert);display:flex;align-items:center;justify-content:center;z-index:5}
+#voile svg{width:80vmin;height:80vmin;animation:tourne 1.6s linear}
+#voile path{fill:none;stroke:var(--jaune);stroke-width:3;stroke-linecap:round;stroke-dasharray:1;animation:trace 1.4s ease-out both}
+@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes tourne{to{transform:rotate(720deg)}}
+.confetti{position:fixed;top:-20px;width:9px;height:14px;z-index:6;pointer-events:none}
 </style>
 </head>
 <body>
@@ -259,8 +265,37 @@ function scores(){
     const jauge=add('div','','jauge');jauge.setAttribute('aria-label',j.s+' points sur '+MAX);
     for(let n=0;n<MAX;n++)add('i','',n<j.s?'plein':'',jauge);
     if(S.fin)add('span','Victoires en solo : '+(j.solo||0)+', cumul des votes : '+(j.foule||0),'vote');
-    if(q){const ok=q.mots[q.v[i]]===d.m;add('span','Vote '+'ABCD'[q.v[i]]+(ok?' : +'+(q.gain?.[i]??1):' : raté'),'vote'+(ok?' gagne':''))}
+    if(q){const ok=q.mots[q.v[i]]===d.m;add('span','Vote '+'ABCD'[q.v[i]]+(ok?' : +'+(q.gain?.[i]??0):' : raté'),'vote'+(q.gain?.[i]?' gagne':''))}
   });
+}
+function reveler(){
+  const q=S.q,d=DATA[q.d],n=S.j.length,bons=S.j.filter((_,i)=>q.mots[q.v[i]]===d.m).length;
+  const tous=bons===n,premier=(S.manche-1)%n;
+  q.gain={};q.vu=true;
+  S.j.forEach((j,i)=>{
+    j.foule=(j.foule||0)+S.j.filter((_,x)=>q.v[x]===q.v[i]).length;
+    if(q.mots[q.v[i]]!==d.m||(tous&&i!==premier))return;
+    if(bons===1)j.solo=(j.solo||0)+1;
+    q.gain[i]=Math.min(bons===1?2:1,MAX-j.s);j.s+=q.gain[i];
+  });
+  save();return tous;
+}
+function transition(tous){
+  const o=document.createElement('div');o.id='voile';
+  let p='M50 50';for(let t=0;t<=30;t+=.2)p+=' L'+(50+1.5*t*Math.cos(t)).toFixed(1)+' '+(50+1.5*t*Math.sin(t)).toFixed(1);
+  o.innerHTML='<svg viewBox="0 0 100 100"><path pathLength="1" d="'+p+'"/></svg>';
+  document.body.appendChild(o);
+  setTimeout(()=>{o.remove();if(tous)confettis()},1600);
+}
+function confettis(){
+  const couleurs=['#f2c14e','#173f3a','#e4572e','#4c9f70','#3d7ea6'];
+  for(let i=0;i<120;i++){
+    const c=document.createElement('i');c.className='confetti';
+    c.style.left=Math.random()*100+'vw';c.style.background=couleurs[i%5];
+    document.body.appendChild(c);
+    const a=c.animate?.([{transform:'translateY(0) rotate(0)'},{transform:'translate('+(Math.random()*120-60)+'px,110vh) rotate('+(Math.random()*900)+'deg)'}],{duration:1800+Math.random()*1600,delay:Math.random()*500,easing:'ease-in',fill:'both'});
+    if(a)a.onfinish=()=>c.remove();else c.remove();
+  }
 }
 function jeu(){
   const ecart=(a,b)=>(b.solo||0)-(a.solo||0)||(a.foule||0)-(b.foule||0);
@@ -284,23 +319,10 @@ function jeu(){
   });
   const votants=c=>S.j.filter((_,i)=>q.v[i]===c).map(j=>j.n).join(', ')||'personne';
   if(!q.vu){
-    if(actif===undefined){
-      q.mots.forEach((m,c)=>el('p','ABCD'[c]+' : '+votants(c)));
-      el('button','Révéler la réponse','main',()=>{
-        q.vu=true;
-        const bons=S.j.filter((_,i)=>q.mots[q.v[i]]===d.m).length;
-        q.gain={};
-        S.j.forEach((j,i)=>{
-          j.foule=(j.foule||0)+S.j.filter((_,x)=>q.v[x]===q.v[i]).length;
-          if(q.mots[q.v[i]]!==d.m)return;
-          if(bons===1)j.solo=(j.solo||0)+1;
-          q.gain[i]=Math.min(bons===1?2:1,MAX-j.s);j.s+=q.gain[i];
-        });
-        save();jeu();scrollTo(0,0);
-      });
-    }
+    if(actif===undefined){const tous=reveler();jeu();transition(tous);return}
   }else{
-    el('p','La réponse était « '+d.m+' ». Point pour : '+votants(q.mots.indexOf(d.m))+'.');
+    const tous=S.j.every((_,i)=>q.mots[q.v[i]]===d.m);
+    el('p','La réponse était « '+d.m+' ». '+(tous?'Tout le monde a trouvé : 1 point pour '+S.j[(S.manche-1)%n].n+' seulement.':'Point pour : '+votants(q.mots.indexOf(d.m))+'.'));
     scores();
     const fini=S.j.some(j=>j.s>=MAX);
     el('button',fini?'Voir le résultat':'Manche suivante','main',()=>{if(fini){S.fin=true;save()}else tirer();jeu();scrollTo(0,0)});
