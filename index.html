@@ -25,7 +25,7 @@ button.bon{background:var(--ok);font-weight:700}
 .score{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;background:var(--carte);border-radius:10px;padding:12px 14px;margin:4px 0}
 .nom{font-size:20px;overflow-wrap:anywhere}
 .pts{font:700 34px/1 Georgia,serif;color:var(--vert);grid-row:span 2}
-.jauge{display:flex;gap:5px}
+.jauge{display:flex;gap:2px}
 .jauge i{flex:1;height:12px;border-radius:6px;background:#d5ddd7}
 .jauge i.plein{background:var(--vert)}
 .vote{justify-self:start;font-size:15px;padding:2px 10px;border-radius:20px;background:#eceeed}
@@ -35,6 +35,17 @@ main>*{grid-column:1/-1;min-width:0}
 main>.demi{grid-column:auto;overflow-wrap:anywhere}
 button.mot{font-size:19px;padding:12px 8px}
 .tour{font-size:21px;font-weight:700;margin:4px 0 8px}
+main.jeu{padding:8px 10px}
+.jeu p{margin:4px 0}
+.jeu .def{font-size:19px;padding:10px 12px;margin:0 0 6px}
+.jeu button{padding:9px 8px;margin:3px 0}
+.jeu button.mot{font-size:18px}
+.jeu .score{grid-column:auto;gap:3px 8px;padding:7px 9px;margin:3px 0}
+.jeu .nom{font-size:16px;min-width:0}
+.jeu .pts{font-size:26px}
+.jeu .jauge{gap:1px}
+.jeu .jauge i{height:8px}
+.jeu .vote{grid-column:1/-1;font-size:13px;padding:1px 8px}
 </style>
 </head>
 <body>
@@ -90,20 +101,130 @@ Billevesée|Propos vide, sornette.|Fariboline,Creusette,Vanteline,Pimbesane,Bali
 Lemniscate|Courbe en forme de 8, comme le symbole de l'infini.|Huitaline,Infinale,Bouclaire,Ananke plane,Lacetine,Bicyclide
 Chrématistique|Art d'acquérir des richesses.|Plutotechnie,Pécunologie,Aurimancie,Lucratique,Trésoristique,Capitalistie
 Sternutation|Nom savant de l'éternuement.|Expiroclasie,Atchoumie,Nasospasme,Ébrouation,Rhinorupture,Mouchurition
-Héliotropisme|Orientation d'une plante en fonction du soleil.|Solivirance,Photorotie,Héliogyrie,Tournesolage,Lumitaxie,Phébotropie`
+Héliotropisme|Orientation d'une plante en fonction du soleil.|Solivirance,Photorotie,Héliogyrie,Tournesolage,Lumitaxie,Phébotropie
+Aboulie|Absence ou grande faiblesse de volonté.|Avolonie,Inertisme,Asthymie,Velléose,Anergisme,Indécidie
+Acédie|Torpeur de l'esprit mêlée d'ennui et de découragement, chez les moines.|Languidie,Mornitude,Tédiance,Atonèse,Claustrose,Apathine
+Adynaton|Figure qui exagère jusqu'à l'impossible.|Ultralogie,Outrandise,Hyperlexe,Impossibilisme,Exorbite,Amplémase
+Agnotologie|Étude de la production de l'ignorance.|Ignorologie,Nescientique,Amathologie,Obscurologie,Méconnaissique,Insciologie
+Allochtone|Qui n'est pas originaire du lieu où il se trouve.|Exochtone,Xénogéen,Ultralocal,Advenain,Forigène,Alterrien
+Anachorète|Religieux vivant retiré dans la solitude.|Solitarien,Érémitain,Retiraire,Monachore,Isolâtre,Reclusain
+Anacoluthe|Rupture dans la construction d'une phrase.|Syntaxure,Disjonctude,Anaclase rompue,Brisologie,Décousure,Apostrophie
+Anadiplose|Reprise du dernier mot d'une proposition au début de la suivante.|Redoublose,Épiprise,Concatine,Anaplexe,Reprisole,Catadiplose
+Antanaclase|Reprise d'un même mot avec un sens différent.|Antimorphie,Diasémie,Rebondie,Homoclase,Antiprolexe,Contresémie
+Aposiopèse|Interruption brusque d'une phrase laissée en suspens.|Suspendose,Aposcise,Mutilexie,Coupevoix,Interruptème,Aphonèse
+Apotropaïque|Qui détourne le mauvais sort.|Anticharmique,Exorsif,Déjettatoire,Alexomante,Protectomantique,Aversatif
+Aptère|Dépourvu d'ailes.|Analé,Désailé,Impenne,Exalaire,Nullipenne,Anaptère
+Arctophile|Collectionneur d'ours en peluche.|Pelucophile,Oursomane,Nounoursiste,Teddyphile,Ursiphile,Doudologue
+Aréopage|Assemblée de personnes très compétentes.|Doctorion,Sapiencier,Consistole,Sagétat,Pantéléon,Érudiaire
+Asyndète|Suppression des mots de liaison entre des propositions.|Déliaison pure,Acopule,Nonjonctive,Anectase,Juxtalie,Disliure
+Béjaune|Jeune homme ignorant et niais.|Blanbec d'oie,Niquedin,Poussinard,Verdelet sot,Jocrisson,Naïvaud
+Bibliotaphe|Personne qui ne prête ses livres à personne et les garde cachés.|Bibliogarde,Librivore,Codicophage,Tomophylaque,Bouquinclos,Biblioserre
+Brimborion|Petit objet sans valeur.|Riquelot,Babiolin,Frivelette,Menuisot,Colifichaud,Bricabron
+Caligineux|Sombre et brumeux.|Brumide,Nébulin,Obscureux,Ténébride,Calimeux,Fumescent
+Catachrèse|Métaphore passée dans l'usage, comme « les bras d'un fauteuil ».|Lexiphore,Métaphorisme mort,Catanymie,Usurpèse,Transmotie,Figurase
+Cénotaphe|Tombeau élevé à la mémoire d'un mort, mais qui ne contient pas son corps.|Vacuosépulcre,Mémorion,Kénolithe,Atombeau,Cryptovide,Sémaphage
+Chafouin|Qui a l'air sournois et rusé.|Grimelin,Matoisard,Fourbichon,Sournaud,Rusequin,Chattemiteux
+Chélonien|Reptile de l'ordre des tortues.|Testudon,Carapacien,Pelturien,Scutellien,Dossièrien,Testacéiforme
+Chiroptère|Nom savant de la chauve-souris.|Noctoptère,Vespéraptère,Membranaile,Dactyloptide,Pipistrin,Lucimure
+Copocléphile|Collectionneur de porte-clés.|Clavophile,Trousselliste,Anneautiste,Porteclaviste,Clidomane,Sertophile
+Glycophile|Collectionneur d'emballages de sucre.|Saccharomane,Sucrophile,Morceautiste,Édulcophile,Canniste,Dulcicarte
+Coprolithe|Excrément fossilisé.|Fumolithe,Fécagate,Stercorite pierreuse,Paléofiente,Lithobouse,Excrétolite
+Cuniculiculture|Élevage des lapins.|Lagiculture,Léporiculture,Garenniculture,Clapiculture,Oryctotrophie,Conilerie
+Héliciculture|Élevage des escargots.|Colimaculture,Cochléiculture,Gastériculture,Limaciculture douce,Spiraliculture,Coquilliage
+Dendrochronologie|Datation du bois grâce aux cernes de croissance.|Xylodatation,Cernométrie,Arborochronie,Lignologie,Anneaumétrie,Sylvochronique
+Énantiosémie|Fait, pour un mot, d'avoir deux sens contraires.|Antipolysémie,Bisensie,Oppolexie,Janusémie,Contrasémase,Ambinymie
+Éristique|Art de la controverse.|Disputique,Polémétique,Querellogie,Contradictoire pure,Agonologie,Chicanique
+Escarbille|Petit fragment de charbon incandescent qui s'échappe d'un foyer.|Braisillon,Flammerole,Tisonille,Charbille,Étincelot,Cendruche
+Essart|Terrain que l'on a défriché.|Défrichet,Novelin,Brûlis-clair,Sartelle,Déboisin,Rompure
+Fuligineux|Qui a la couleur ou l'aspect de la suie.|Suieux,Carbonide,Noiraceux,Fumagineux pur,Charbonescent,Atramenteux
+Gélivure|Fente causée par le gel dans un arbre ou une pierre.|Frimasse,Cryofente,Gelaille,Givrure fendue,Glacissure,Frigorure
+Haridelle|Mauvais cheval, maigre et mal bâti.|Rossiquet,Bidaillon,Carnette,Efflanche,Cavalot,Maigreline
+Hypnagogique|Qui se produit au moment de l'endormissement.|Somnagique,Présommeillant,Hypnopréalable,Dormitif liminal,Morphéique d'entrée,Vigilo-hypnal
+Hypocoristique|Se dit d'un mot qui exprime l'affection, comme un petit nom.|Câlinonyme,Philonymique,Mignardique,Tendrolexique,Amicoristique,Blandinyme
+Ichor|Sang des dieux dans la mythologie grecque.|Théhème,Ambrosang,Divor,Célestine rouge,Nectarine vitale,Olympor
+Immarcescible|Qui ne peut pas se flétrir.|Infanable,Imputrescent doux,Inflétrible,Sempiflore,Immarnescent,Immortiflore
+Impavide|Qui n'éprouve ou ne montre aucune peur.|Inapeuré,Intrépidant,Apavuré,Imperterreur,Acraintif,Imphobe
+Jaquemart|Automate qui frappe les heures sur une cloche.|Sonnebot,Campaniste de fer,Martelin,Heurtoir-heure,Clochetier mécanique,Tintamarin
+Limnologie|Science qui étudie les lacs.|Lacologie,Lacustrique,Stagnologie,Limnométrie douce,Étangologie,Palusologie
+Lucifuge|Qui fuit la lumière.|Solifobe,Lumifuyant,Nyctophore,Antilux,Scotophane,Clarivite
+Mascaret|Vague qui remonte un estuaire lors de la marée montante.|Refluon,Barrasse,Remontine,Estuarelle,Ondefleuve,Marescot
+Matutinal|Qui appartient au matin.|Auroréen,Matinescent,Primatif,Aubain,Orthrien,Lucifère tôt
+Myrmécologie|Étude des fourmis.|Formicarisme,Fourmologie,Isoptéristique,Myrmétrie,Colonologie,Antologie fourmilière
+Nidicole|Se dit d'un oisillon qui reste longtemps au nid après l'éclosion.|Nidipète,Nidaire,Couvicole,Nichatif,Pullisédent,Berceauphile
+Nivéal|Qui fleurit ou pousse dans la neige.|Frimaflore,Neigeal,Frimatique,Cryofloral,Hiémopousse,Névéen
+Ocelle|Œil simple des insectes.|Ommette,Oculin,Visule,Mirette frontale,Stemmille,Punctoeil
+Oaristys|Conversation tendre entre amoureux.|Amoriade,Doucilogue,Érotalie,Susurrie,Mignotage grec,Colloquine
+Onychophagie|Habitude de se ronger les ongles.|Onguiphagie,Unguimanie,Kératophagie digitale,Onychotilie douce,Rongicie,Digitophagie
+Orogenèse|Processus de formation des montagnes.|Montogénie,Orogonie,Oromorphose,Acrogenèse,Cimogénie,Relèvogenèse
+Palimpseste|Parchemin gratté puis réutilisé pour écrire un nouveau texte.|Réécrit-peau,Palinvélin,Grattoscrit,Rasicode,Deutéroparche,Surscriptum
+Pandiculation|Action de s'étirer, souvent en bâillant.|Étiraison,Extensiose,Bâillotension,Corporrection,Distendance,Pandémiration
+Pétaudière|Assemblée ou lieu où règne le désordre.|Brouhatière,Cohuerie,Tintouinière,Chamaillis clos,Foutoirie,Vacarmière
+Pogonotomie|Action de se raser la barbe.|Barbectomie,Rasurie,Pogonocoupe,Glabration,Mentotonte,Tonsure jugale
+Quérulence|Tendance excessive à se plaindre et à réclamer en justice.|Procéduraillie,Litigose,Plaidomanie,Grièfisme,Chicanence,Revendicose
+Rémige|Grande plume de l'aile d'un oiseau.|Voilure-penne,Alipenne,Plumaire,Volige,Envergine,Pennale
+Rectrice|Grande plume de la queue d'un oiseau.|Caudipenne,Gouvernale,Queutière,Timonille,Uropenne,Directine
+Ripisylve|Forêt qui borde un cours d'eau.|Rivisylve,Aquabocage,Bergeraie boisée,Fluviforêt,Potamosylve,Sylve-rive
+Sapide|Qui a de la saveur.|Gustable,Savoré,Goûtif,Papillant,Sapoureux,Flaveux
+Sérotinal|Qui appartient à la fin de l'été.|Automnion,Tardestival,Postsolsticien,Aoûtien pâle,Métestival,Vendémial
+Stochastique|Qui relève du hasard.|Fortuitique,Sortilaire,Hasardiel,Probabiliforme,Aléagène,Tychastiquant
+Syzygie|Alignement de trois corps célestes.|Trilignement,Conjonctaire,Astrofile,Coalignie,Orbiligne,Triastrose
+Vespéral|Qui appartient au soir.|Crépusculin,Vespréal,Soiral,Brunal,Occidual tardif,Vesprien
+Alacrité|Vivacité joyeuse et pleine d'entrain.|Allégrance,Gaillardie,Primesance,Vivité,Hilaresse,Entrainie
+Amphitryon|Hôte qui offre à dîner.|Convivateur,Tablier-maître,Festoyant,Mensalier,Régaleur,Dapifère d'honneur
+Anhédonie|Incapacité à ressentir du plaisir.|Ahédonisme,Aplaisie,Dysjoie,Anéjouissance,Atonhédie,Euphorose
+Aphélie|Point de l'orbite d'une planète le plus éloigné du Soleil.|Exhélie,Ultrahélie,Télésol,Héliofuge,Distasol,Antipériple
+Arachnéen|Qui a la légèreté et la finesse d'une toile d'araignée.|Aranéin,Filandreux pur,Tulléen,Soyarachne,Gazillin,Textulaire
+Atrabilaire|D'humeur sombre et irritable.|Noircholique,Bilioteux,Acrimonial,Hargnostique,Morosaire,Fiellitique
+Céruléen|D'un bleu semblable à celui du ciel.|Azurescent,Célestin clair,Lazulé,Cyanéon,Firmamentin,Bleuâtif
+Coruscant|Qui brille d'un vif éclat.|Fulgescent,Lucinant,Splendif,Radiescent,Micacéant,Éclatide
+Dipsomanie|Besoin irrésistible de boire de l'alcool, survenant par crises.|Potomastie,Œnorage,Bibulisme,Soiffardise clinique,Vinolepsie,Liquomanie
+Ébaubi|Très étonné, stupéfait.|Ébahinté,Estomirant,Abasourdé,Ébobiné,Stupéfié de coi,Ahuriot
+Échauguette|Petite tourelle de guet accrochée à l'angle d'une muraille.|Guettière,Vigiette,Poivrelle,Tourillette,Épiaudière,Avantguet
+Égrotant|Qui est toujours maladif.|Souffretif,Malandreux,Infirmiteux,Dolentif,Patraquin,Morbiculeux
+Épistaxis|Saignement de nez.|Rhinorragine,Nasorrhée rouge,Hémonase,Épirhinie,Staxorhine,Narinorragie
+Érubescence|Fait de rougir.|Pourprissement,Rubéfiance,Vermillescence,Rosissure,Incarnation faciale,Érythrose vive
+Ichtyophage|Qui se nourrit de poisson.|Halieuvore,Poissonivore,Pélagophage,Ichtyotrophe,Marivore,Squamophage
+Ignivome|Qui vomit du feu.|Pyrémétique,Flammivome pur,Igniflue,Ardentifère,Brasivome,Pyrocrache
+Irénique|Qui cherche à apaiser les désaccords d'idées.|Pacifique doctrinal,Concordiste,Placidéen,Conciliatif,Eirétique,Amiablique
+Lallation|Babillage du jeune enfant.|Babélisme,Gazouillation,Balbutine,Lulubation,Prélangie,Infantophonie
+Léthifère|Qui cause la mort.|Nécigène,Trépassifère,Mortigère,Funestifère,Occisif,Thanatant
+Merlon|Partie pleine d'un parapet entre deux créneaux.|Crénelin,Dentrempart,Pleinier,Murillon,Parapelle,Entrecrêt
+Nitescence|Lueur, clarté.|Luminescie,Clairance vive,Lucidure,Albescence pâle,Fulgurine,Splendeur nitide
+Nyctinastie|Mouvement d'une plante, comme la fermeture des fleurs, lié à la nuit.|Nyctotropie florale,Noctiplie,Vespéronastie,Scotocline,Héméroclose,Nyctoplicature
+Obombrer|Couvrir d'ombre.|Ténébrer,Inombrir,Ombrifier,Obscurer,Envesprer,Adumbrir
+Oniromancie|Divination par les rêves.|Somnimancie,Hypnomancie pure,Songerologie,Morphéomancie,Rêvomancie,Dormiscopie
+Opisthographe|Se dit d'un document écrit des deux côtés.|Bifaciographe,Rectoversal,Amphiscrit,Diplographié,Dorsigraphe,Versoscrit
+Péroraison|Conclusion d'un discours.|Épilocution,Finoraison,Ultimorde,Clausulie,Postexorde,Déclamine
+Phylactère|Banderole portant les paroles d'un personnage sur une œuvre ancienne.|Verbandeau,Logorouleau,Dictorie,Parolière,Banniscrit,Volumencule
+Pusillanime|Qui manque d'audace et de courage.|Timoriste,Couardieux,Parvanime,Craintuleux,Frileutaire,Poltrenard
+Rubigineux|Qui a la couleur de la rouille.|Ferrouillé,Ocrugineux,Roussigène,Oxydacé,Rouillacé,Ferrubescent
+Sigillographie|Étude des sceaux.|Sceaulogie,Cachetique,Scellonymie,Matriciologie,Estampilistique,Bullographie
+Vexillologie|Étude des drapeaux.|Bannérologie,Pavillonistique,Drapélogie,Oriflammie,Fanionomie,Signaléologie
+Xérophile|Qui vit dans les milieux secs.|Aridiphore,Siccophile,Anhydrobie,Déserticien,Sécophyte,Aridophage
+Zoïle|Critique envieux et malveillant.|Fielleron,Dénigrateur d'art,Pasquineur,Censorin,Aboyard,Critiquailleur`
 .split('\n').map(l=>{const[m,d,f]=l.split('|');return{m,d,f:f.split(',')}});
 
-const CLE='motjuste-v1',app=document.getElementById('app');
+const MAX=15,CLE='motjuste-v1',app=document.getElementById('app');
 let S=null,dernier=0;
 try{S=JSON.parse(localStorage.getItem(CLE))}catch(e){}
 const save=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){}};
 const mel=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function el(tag,txt,cls,clic){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;if(clic)e.onclick=clic;app.appendChild(e);return e}
-function vue(){app.textContent='';el('h1','Le Mot Juste')}
+function vue(enJeu){app.textContent='';app.className=enJeu?'jeu':'';if(!enJeu)el('h1','Le Mot Juste');queueMicrotask(ajuste)}
+// Réduit l'affichage en partie pour que tout tienne sans défiler
+function ajuste(){
+  app.style.zoom=1;
+  if(app.className!=='jeu')return;
+  const c=getComputedStyle(document.body),dispo=innerHeight-parseFloat(c.paddingTop||0)-parseFloat(c.paddingBottom||0),h=app.scrollHeight;
+  if(h>dispo)app.style.zoom=(dispo-2)/h;
+  scrollTo(0,0);
+}
+addEventListener('resize',ajuste);
+const pleinEcran=()=>{try{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.()?.catch(()=>{})}catch(e){}};
 
 function accueil(){
   vue();
-  if(S)el('button','Reprendre la partie','main',jeu);
+  if(S)el('button','Reprendre la partie','main',()=>{pleinEcran();jeu()});
   el('button','Nouvelle partie',S?'':'main',nombre);
 }
 function nombre(){
@@ -116,6 +237,7 @@ function noms(n){
   const champs=[];
   for(let i=1;i<=n;i++){const c=el('input');c.className='demi';c.value='Joueur '+i;c.maxLength=20;c.setAttribute('aria-label','Joueur '+i);c.onfocus=()=>c.select();champs.push(c)}
   el('button','Commencer','main',()=>{
+    pleinEcran();
     S={j:champs.map((c,i)=>({n:c.value.trim()||'Joueur '+(i+1),s:0})),pile:mel(DATA.map((_,i)=>i)),manche:0};
     tirer();jeu();
   });
@@ -134,21 +256,21 @@ function scores(){
     const add=(tag,txt,cls,p=c)=>{const e=document.createElement(tag);e.textContent=txt;e.className=cls;p.appendChild(e);return e};
     add('strong',j.n,'nom');
     add('span',j.s,'pts');
-    const jauge=add('div','','jauge');jauge.setAttribute('aria-label',j.s+' points sur 5');
-    for(let n=0;n<5;n++)add('i','',n<j.s?'plein':'',jauge);
+    const jauge=add('div','','jauge');jauge.setAttribute('aria-label',j.s+' points sur '+MAX);
+    for(let n=0;n<MAX;n++)add('i','',n<j.s?'plein':'',jauge);
     if(S.fin)add('span','Victoires en solo : '+(j.solo||0)+', cumul des votes : '+(j.foule||0),'vote');
     if(q){const ok=q.mots[q.v[i]]===d.m;add('span','Vote '+'ABCD'[q.v[i]]+(ok?' : +'+(q.gain?.[i]??1):' : raté'),'vote'+(ok?' gagne':''))}
   });
 }
 function jeu(){
   const ecart=(a,b)=>(b.solo||0)-(a.solo||0)||(a.foule||0)-(b.foule||0);
-  const finalistes=S.j.filter(j=>j.s>=5).sort(ecart);
+  const finalistes=S.j.filter(j=>j.s>=MAX).sort(ecart);
   const gagnants=finalistes.filter(j=>!ecart(j,finalistes[0]));
   if(gagnants.length&&(S.fin||!S.q.vu)){
-    vue();el('p',(gagnants.length>1?'Égalité : ':'Victoire : ')+gagnants.map(j=>j.n).join(', '),'def');
+    vue(true);el('p',(gagnants.length>1?'Égalité : ':'Victoire : ')+gagnants.map(j=>j.n).join(', '),'def');
     scores();el('button','Nouvelle partie','main',nombre);return;
   }
-  vue();const q=S.q,d=DATA[q.d];
+  vue(true);const q=S.q,d=DATA[q.d];
   el('p','Manche '+S.manche);el('p',d.d,'def');
   q.v??={};
   const n=S.j.length,ordre=S.j.map((_,i)=>(i+S.manche-1)%n),actif=q.vu?undefined:ordre.find(i=>q.v[i]===undefined);
@@ -172,7 +294,7 @@ function jeu(){
           j.foule=(j.foule||0)+S.j.filter((_,x)=>q.v[x]===q.v[i]).length;
           if(q.mots[q.v[i]]!==d.m)return;
           if(bons===1)j.solo=(j.solo||0)+1;
-          q.gain[i]=Math.min(bons===1?2:1,5-j.s);j.s+=q.gain[i];
+          q.gain[i]=Math.min(bons===1?2:1,MAX-j.s);j.s+=q.gain[i];
         });
         save();jeu();scrollTo(0,0);
       });
@@ -180,7 +302,7 @@ function jeu(){
   }else{
     el('p','La réponse était « '+d.m+' ». Point pour : '+votants(q.mots.indexOf(d.m))+'.');
     scores();
-    const fini=S.j.some(j=>j.s>=5);
+    const fini=S.j.some(j=>j.s>=MAX);
     el('button',fini?'Voir le résultat':'Manche suivante','main',()=>{if(fini){S.fin=true;save()}else tirer();jeu();scrollTo(0,0)});
   }
   el('button','Menu','',accueil);
