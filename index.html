@@ -53,6 +53,7 @@ main.jeu{padding:8px 10px}
 @keyframes tourne{to{transform:rotate(2160deg)}}
 .confetti{position:fixed;top:-20px;width:9px;height:14px;z-index:6;pointer-events:none}
 h1{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.resume{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;margin-top:6px;font-size:14px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -240,7 +241,12 @@ function accueil(){
     try{localStorage.removeItem(CLE)}catch(e){}
     accueil();el('p','Partie enregistrée effacée.');
   };
-  if(S)el('button','Reprendre la partie','main',()=>{pleinEcran();jeu()});
+  if(S){
+    const b=el('button','Reprendre la partie','main',()=>{pleinEcran();jeu()}),liste=document.createElement('span');
+    liste.className='resume';
+    S.j.forEach(j=>{const x=document.createElement('span');x.textContent=j.n+' : '+j.s;liste.appendChild(x)});
+    b.appendChild(liste);
+  }
   el('button','Nouvelle partie',S?'':'main',nombre);
 }
 function nombre(){
